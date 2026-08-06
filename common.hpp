@@ -1,0 +1,11 @@
+#pragma once
+#include <iostream>
+#include <stdexcept>
+#include <functional>
+#include "DataStructures/array.hpp"
+#include "DataStructures/linkedlist.hpp"
+#include "DataStructures/stack.hpp"
+#include "DataStructures/queue.hpp"
+#include "DataStructures/hashtable.hpp"
+#include "DataStructures/binarytree.hpp"
+#include "DataStructures/doublylinkedlist.hpp"
