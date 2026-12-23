@@ -20,6 +20,19 @@ The following data structures have been implemented. Most implementations suppor
 *   **`Queue`**: A First-In, First-Out (FIFO) container built upon `LinkedList`.
 *   **`HashTable`**: A hash table using separate chaining with `LinkedList` to resolve collisions.
 *   **`BinarySearchTree`**: A classic binary search tree with support for traversal, search, insertion, and removal.
+*   **`Graph`**: A weighted adjacency-list graph (directed or undirected).
+
+## Algorithms
+
+*   **Sorting** (`Algorithms/sorting.hpp`, namespace `sorting`): bubble, selection, insertion, quick, merge, heap, tim, tree, shell, bucket, radix and counting sort.
+*   **Pathfinding** (`Algorithms/pathfinding.hpp`, namespace `pathfinding`): Dijkstra, Bellman-Ford, A\*, depth-first search, breadth-first search (plus a BFS shortest path).
+
+Run the test suite (`tests/`) with:
+
+```bash
+make test        # plain build
+make test-asan   # with AddressSanitizer + UBSan
+```
 
 ## How to Run the Benchmark
 
@@ -39,26 +52,5 @@ The program will execute a series of tests, printing the time taken for insertio
 
 ## Future Work
 
-This project is continuously evolving. The future roadmap includes:
-
-### Advanced Data Structures
-*   Add a `Graph` data structure.
 *   Optimise data structures' implementation.
 *   Compare benchmark with [Big-O Cheat Sheet](https://www.bigocheatsheet.com/).
-
-### Algorithms
-
-The following algorithms are targeted for future implementation, leveraging the data structures in this repository.
-
-*   **Sorting Algorithms**:
-    *   Blubblesort, Selection Sort, Insertion Sort
-    *   Quicksort, Mergesort, Heapsort
-    *   Timsort, Tree Sort, Shell Sort
-    *   Bucket Sort, Radix Sort, Counting Sort
-
-*   **Pathfinding Algorithms**:
-    *   Dijkstra's Algorithm
-    *   Bellman-Ford Algorithm
-    *   A* Search Algorithm
-    *   Depth-First Search
-    *   Breadth-First Search

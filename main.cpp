@@ -160,6 +160,11 @@ int main() {
 
 
     // Gnuplot commands (unchanged from your original)
+    if (system("gnuplot --version > /dev/null 2>&1") != 0) {
+        std::cout << "gnuplot not found; skipping plots (.dat files were written)." << std::endl;
+        return 0;
+    }
+
     system("gnuplot -p -e \""
            "set title 'Performance Comparison: Insert vs Search';"
            "set xlabel 'Number of Elements (n)';"
@@ -187,8 +192,8 @@ int main() {
            "fit f_arr(x) 'Array.dat' u 1:2 via a1,b1,c1;"
            "f_ll(x) = a2*x**2 + b2*x + c2;"
            "fit f_ll(x) 'LinkedList.dat' u 1:2 via a2,b2,c2;"
-           "f_dll(x) = a2*x**2 + b2*x + c2;"
-           "fit f_dll(x) 'DoublyLinkedList.dat' u 1:2 via a2,b2,c2;"
+           "f_dll(x) = a6*x**2 + b6*x + c6;"
+           "fit f_dll(x) 'DoublyLinkedList.dat' u 1:2 via a6,b6,c6;"
            "f_q(x) = a3*x**2 + b3*x + c3;"
            "fit f_q(x) 'Queue.dat' u 1:2 via a3,b3,c3;"
            "f_s(x) = a4*x + c4;"

@@ -5,7 +5,7 @@ Data 25/07/2026
 Generic Types - Linked List
 */
 #pragma once
-#include "common.hpp"
+#include "../common.hpp"
 
 template<typename T>
 class LinkedList {
@@ -17,10 +17,11 @@ private:
     };
 
     Node* head = nullptr;
+    Node* tail = nullptr; // keeps addLast O(1)
     int currentSize = 0;
 
 public:
-    LinkedList() : head(nullptr), currentSize(0) {}
+    LinkedList() : head(nullptr), tail(nullptr), currentSize(0) {}
 
     ~LinkedList() {
         clear();
@@ -48,6 +49,7 @@ public:
         Node* newNode = new Node(value);
         newNode->next = head;
         head = newNode;
+        if (!tail) tail = newNode;
         currentSize++;
         return &head->data;
     }
@@ -58,6 +60,7 @@ public:
             throw std::out_of_range("List is empty");
         Node* temp = head;
         head = head->next;
+        if (!head) tail = nullptr;
         delete temp;
         currentSize--;
     }
@@ -65,16 +68,11 @@ public:
     // Add element at end (append)
     T* addLast(const T& value) {
         Node* newNode = new Node(value);
-        if (isEmpty()) {
+        if (isEmpty())
             head = newNode;
-            currentSize++;
-            return &head->data;
-        }
-        Node* current = head;
-        while (current->next != nullptr) {
-            current = current->next;
-        }
-        current->next = newNode;
+        else
+            tail->next = newNode;
+        tail = newNode;
         currentSize++;
         return &newNode->data;
     }
@@ -85,7 +83,7 @@ public:
             throw std::out_of_range("List is empty");
         if (head->next == nullptr) {
             delete head;
-            head = nullptr;
+            head = tail = nullptr;
             currentSize--;
             return;
         }
@@ -95,6 +93,7 @@ public:
         }
         delete current->next;
         current->next = nullptr;
+        tail = current;
         currentSize--;
     }
 
@@ -124,7 +123,8 @@ public:
         while (current->next != nullptr) {
             if (current->next->data == value) {
                 Node* temp = current->next;
-                current->next = current->next->next;
+                current->next = temp->next;
+                if (temp == tail) tail = current;
                 delete temp;
                 currentSize--;
                 return true;
@@ -179,6 +179,7 @@ public:
         Node* newNode = new Node(value);
         newNode->next = current->next;
         current->next = newNode;
+        if (current == tail) tail = newNode;
         currentSize++;
         return &newNode->data;
     }
@@ -198,7 +199,8 @@ public:
             current = current->next;
         }
         Node* temp = current->next;
-        current->next = current->next->next;
+        current->next = temp->next;
+        if (temp == tail) tail = current;
         delete temp;
         currentSize--;
     }

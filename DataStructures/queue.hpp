@@ -5,7 +5,7 @@ Data 25/07/2026
 Generic Types - Queue
 */
 #pragma once
-#include "common.hpp"
+#include "../common.hpp"
 
 template<typename T>
 class Queue {

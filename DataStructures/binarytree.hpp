@@ -5,7 +5,7 @@
 //  Enhanced version with a base BinaryTree and a BinarySearchTree subclass,
 //  including traversals, removal, and proper memory management (Rule of Five).
 #pragma once
-#include "common.hpp"
+#include "../common.hpp"
 #include <functional> // For std::function
 #include <algorithm>  // For std::max
 #include <stdexcept>  // For std::runtime_error
