@@ -24,8 +24,8 @@ The following data structures have been implemented. Most implementations suppor
 
 ## Algorithms
 
-*   **Sorting** (`Algorithms/sorting.hpp`, namespace `sorting`): bubble, selection, insertion, quick, merge, heap, tim, tree, shell, bucket, radix and counting sort.
-*   **Pathfinding** (`Algorithms/pathfinding.hpp`, namespace `pathfinding`): Dijkstra, Bellman-Ford, A\*, depth-first search, breadth-first search (plus a BFS shortest path).
+*   **Sorting** (`Algorithms/sorting.hpp`, namespace `sorting`): bubble, selection, insertion, quick, merge, heap, Tim, tree, shell, bucket, radix and counting sort.
+*   **Pathfinding** (`Algorithms/pathfinding.hpp`, namespace `pathfinding`): Dijkstra, Bellman-Ford, A\*, depth-first search and breadth-first search.
 
 Counting sort rejects negative values and `INT_MAX`. A* normalizes the goal heuristic to zero; its other heuristic estimates must be admissible for an optimal path. Bellman-Ford requires finite reachable edge weights and throws on arithmetic overflow or unrepresentable finite distances. When it reports a reachable negative cycle, distances are provisional and `pathTo` rejects reachable targets.
 
@@ -36,23 +36,35 @@ make test        # plain build
 make test-asan   # with AddressSanitizer + UBSan
 ```
 
+The suite includes edge cases for empty containers, tail-pointer mutations, hash-table rehashing, sorted and adversarial sorting inputs, graph cycles, negative weights and 200,000-vertex traversals.
+
 ## How to Run the Benchmark
 
-The `main.cpp` file contains the benchmarking logic. To run the performance tests, you will need a C++ compiler (supporting C++11 or later) and `gnuplot` installed and available in your system's PATH.
+The `main.cpp` file contains the benchmarking logic. To run the performance tests, you need a C++ compiler supporting C++11 or later. Install `gnuplot` and add it to `PATH` if you also want graphs.
 
-1.  **Compile the project**:
+1. **Compile and run**:
     ```bash
-    g++ -std=c++11 -o benchmark main.cpp
-    ```
-
-2.  **Run the executable**:
-    ```bash
+    make benchmark
     ./benchmark
     ```
 
-The program will execute a series of tests, printing the time taken for insertion and search operations to the console for various data sizes. It will generate `.dat` files for each data structure and then launch `gnuplot` to display the performance graphs.
+You can also compile directly:
+
+```bash
+g++ -std=c++11 -O2 -o benchmark main.cpp
+./benchmark
+```
+
+The benchmark writes one `.dat` file per structure and prints insert/search timings for n = 5 through 1000. It skips plotting with a message when `gnuplot` is unavailable.
+
+Clean generated binaries with:
+
+```bash
+make clean
+```
 
 ## Future Work
 
-*   Optimise data structures' implementation.
-*   Compare benchmark with [Big-O Cheat Sheet](https://www.bigocheatsheet.com/).
+*   Add a balanced tree or a complete AVL implementation.
+*   Extend the benchmark to larger sizes and repeated median runs.
+*   Compare additional measurements against [Big-O Cheat Sheet](https://www.bigocheatsheet.com/) data.
