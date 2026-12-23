@@ -27,6 +27,8 @@ The following data structures have been implemented. Most implementations suppor
 *   **Sorting** (`Algorithms/sorting.hpp`, namespace `sorting`): bubble, selection, insertion, quick, merge, heap, tim, tree, shell, bucket, radix and counting sort.
 *   **Pathfinding** (`Algorithms/pathfinding.hpp`, namespace `pathfinding`): Dijkstra, Bellman-Ford, A\*, depth-first search, breadth-first search (plus a BFS shortest path).
 
+Counting sort rejects negative values and `INT_MAX`. A* normalizes the goal heuristic to zero; its other heuristic estimates must be admissible for an optimal path. Bellman-Ford requires finite reachable edge weights and throws on arithmetic overflow or unrepresentable finite distances. When it reports a reachable negative cycle, distances are provisional and `pathTo` rejects reachable targets.
+
 Run the test suite (`tests/`) with:
 
 ```bash

@@ -5,6 +5,7 @@ Counting and radix sort work on non-negative ints; bucket sort on any ints.
 #pragma once
 #include <algorithm>
 #include <functional>
+#include <limits>
 #include <set>
 #include <stdexcept>
 #include <utility>
@@ -154,17 +155,19 @@ void shellSort(std::vector<T>& v, Compare cmp = Compare()) {
     }
 }
 
-// Counting sort for non-negative integers.
+// Counting sort for non-negative integers below INT_MAX.
 inline void countingSort(std::vector<int>& v) {
     if (v.empty()) return;
     if (*std::min_element(v.begin(), v.end()) < 0)
         throw std::invalid_argument("countingSort requires non-negative values");
     int maxVal = *std::max_element(v.begin(), v.end());
-    std::vector<int> count(maxVal + 1, 0);
+    if (maxVal == std::numeric_limits<int>::max())
+        throw std::length_error("countingSort does not support INT_MAX");
+    std::vector<size_t> count(static_cast<size_t>(maxVal) + 1, 0);
     for (int x : v) ++count[x];
     size_t k = 0;
     for (int val = 0; val <= maxVal; ++val)
-        for (int c = 0; c < count[val]; ++c) v[k++] = val;
+        for (size_t c = 0; c < count[val]; ++c) v[k++] = val;
 }
 
 // LSD radix sort (base 10) for non-negative integers.

@@ -5,6 +5,7 @@ Unreachable vertices have distance INF and parent -1.
 #pragma once
 #include "../DataStructures/graph.hpp"
 #include <algorithm>
+#include <cmath>
 #include <deque>
 #include <functional>
 #include <limits>
@@ -21,11 +22,13 @@ struct ShortestPaths {
     std::vector<int> parent;
     bool negativeCycle = false; // only set by bellmanFord
 
-    // Path from the source to target; empty if unreachable.
+    // Empty if unreachable; paths are undefined when a reachable negative cycle exists.
     std::vector<int> pathTo(int target) const {
         std::vector<int> path;
         if (target < 0 || target >= static_cast<int>(distance.size()) || distance[target] == INF)
             return path;
+        if (negativeCycle)
+            throw std::logic_error("Paths are undefined when a reachable negative cycle exists");
         for (int v = target; v != -1; v = parent[v]) path.push_back(v);
         std::reverse(path.begin(), path.end());
         return path;
@@ -45,7 +48,7 @@ inline ShortestPaths bestFirst(const Graph& g, int source, int goal, const Heuri
     typedef std::tuple<double, double, int> Item; // (f = g + h, g, vertex)
     std::priority_queue<Item, std::vector<Item>, std::greater<Item>> open;
     r.distance[source] = 0;
-    open.push(Item(h(source), 0, source));
+    open.push(Item(source == goal ? 0 : h(source), 0, source));
     while (!open.empty()) {
         double cost = std::get<1>(open.top());
         int u = std::get<2>(open.top());
@@ -58,7 +61,7 @@ inline ShortestPaths bestFirst(const Graph& g, int source, int goal, const Heuri
             if (next < r.distance[e.to]) {
                 r.distance[e.to] = next;
                 r.parent[e.to] = u;
-                open.push(Item(next + h(e.to), next, e.to));
+                open.push(Item(next + (e.to == goal ? 0 : h(e.to)), next, e.to));
             }
         }
     }
@@ -70,6 +73,7 @@ inline ShortestPaths dijkstra(const Graph& g, int source) {
 }
 
 // A* path from source to goal (empty if unreachable); h must be admissible for optimality.
+// The goal estimate is normalized to zero.
 inline std::vector<int> aStar(const Graph& g, int source, int goal, const Heuristic& h,
                               double* cost = nullptr) {
     if (goal < 0 || goal >= g.vertexCount()) throw std::out_of_range("Goal out of range");
@@ -79,28 +83,50 @@ inline std::vector<int> aStar(const Graph& g, int source, int goal, const Heuris
 }
 
 // Handles negative weights; sets negativeCycle if a cycle reachable from source is negative.
+// Throws on reachable non-finite weights or arithmetic overflow. Distances are provisional
+// when negativeCycle is true and out-of-range values are clamped; otherwise
+// an unrepresentable result throws.
 inline ShortestPaths bellmanFord(const Graph& g, int source) {
     int n = g.vertexCount();
     if (source < 0 || source >= n) throw std::out_of_range("Source out of range");
     ShortestPaths r;
-    r.distance.assign(n, INF);
     r.parent.assign(n, -1);
-    r.distance[source] = 0;
+    const long double wideInf = std::numeric_limits<long double>::infinity();
+    std::vector<long double> distance(n, wideInf);
+    distance[source] = 0;
     for (int pass = 0; pass < n; ++pass) {
         bool changed = false;
         for (int u = 0; u < n; ++u) {
-            if (r.distance[u] == INF) continue;
+            if (distance[u] == wideInf) continue;
             for (const Graph::Edge& e : g.neighbors(u)) {
-                if (r.distance[u] + e.weight < r.distance[e.to]) {
-                    r.distance[e.to] = r.distance[u] + e.weight;
+                if (!std::isfinite(e.weight))
+                    throw std::invalid_argument("Bellman-Ford requires finite weights");
+                long double next = distance[u] + static_cast<long double>(e.weight);
+                if (!std::isfinite(next))
+                    throw std::overflow_error("Bellman-Ford distance overflow");
+                if (next < distance[e.to]) {
+                    distance[e.to] = next;
                     r.parent[e.to] = u;
                     changed = true;
                 }
             }
         }
-        if (!changed) return r;
+        if (!changed) break;
+        if (pass == n - 1) r.negativeCycle = true;
     }
-    r.negativeCycle = true; // still relaxing after n passes
+    const long double maxDistance = std::numeric_limits<double>::max();
+    for (long double d : distance) {
+        if (d == wideInf) {
+            r.distance.push_back(INF);
+        } else if (d > maxDistance || d < -maxDistance) {
+            if (!r.negativeCycle)
+                throw std::overflow_error("Bellman-Ford distance is not representable");
+            r.distance.push_back(d < 0 ? -std::numeric_limits<double>::max()
+                                       : std::numeric_limits<double>::max());
+        } else {
+            r.distance.push_back(static_cast<double>(d));
+        }
+    }
     return r;
 }
 

@@ -120,6 +120,12 @@ TEST(Sorting, RadixHandlesLargestIntAndRepeatedDigits) {
     EXPECT_EQ(v, expected);
 }
 
+TEST(Sorting, CountingSortRejectsIntMaxWithoutChangingInput) {
+    vector<int> v = {1, INT_MAX, 0};
+    EXPECT_THROW(sorting::countingSort(v), std::length_error);
+    EXPECT_EQ(v, (vector<int>{1, INT_MAX, 0}));
+}
+
 TEST(Sorting, TimRunBoundariesWithDescendingComparator) {
     for (int n : {31, 32, 33, 63, 64, 65, 127, 128, 129}) {
         vector<int> v;
@@ -228,6 +234,39 @@ TEST(Pathfinding, BellmanFordNegativeEdgesAndCycle) {
     EXPECT_TRUE(bellmanFord(g, 0).negativeCycle);
 }
 
+TEST(Pathfinding, NegativeCyclePathReconstructionIsRejected) {
+    Graph g(4, true);
+    g.addEdge(0, 1, 4); g.addEdge(1, 2, -2); g.addEdge(2, 1, 1);
+    ShortestPaths result = bellmanFord(g, 0);
+    EXPECT_TRUE(result.negativeCycle);
+    EXPECT_THROW(result.pathTo(1), std::logic_error);
+    EXPECT_TRUE(result.pathTo(3).empty());
+}
+
+TEST(Pathfinding, BellmanFordDetectsLargeNegativeCycle) {
+    Graph g(3, true);
+    g.addEdge(0, 1, -1e308); g.addEdge(1, 2, -1e308); g.addEdge(2, 0, -1e308);
+    if (std::numeric_limits<long double>::max() / static_cast<long double>(1e308) > 10) {
+        ShortestPaths result = bellmanFord(g, 0);
+        EXPECT_TRUE(result.negativeCycle);
+        EXPECT_THROW(result.pathTo(2), std::logic_error);
+    } else {
+        EXPECT_THROW(bellmanFord(g, 0), std::overflow_error);
+    }
+}
+
+TEST(Pathfinding, BellmanFordRejectsUnrepresentableFiniteDistance) {
+    Graph g(3, true);
+    g.addEdge(0, 1, -1e308); g.addEdge(1, 2, -1e308);
+    EXPECT_THROW(bellmanFord(g, 0), std::overflow_error);
+}
+
+TEST(Pathfinding, BellmanFordRejectsNonFiniteWeights) {
+    Graph g(2, true);
+    g.addEdge(0, 1, -INF);
+    EXPECT_THROW(bellmanFord(g, 0), std::invalid_argument);
+}
+
 TEST(Pathfinding, BellmanFordIgnoresUnreachableNegativeCycle) {
     Graph g(5, true);
     g.addEdge(0, 1, 2);
@@ -273,6 +312,15 @@ TEST(Pathfinding, AStarMatchesDijkstraWithZeroHeuristic) {
     vector<int> p = aStar(g, 0, 4, [](int) { return 0.0; }, &cost);
     EXPECT_EQ(cost, 20.0);
     EXPECT_EQ(p, (vector<int>{0, 2, 5, 4}));
+}
+
+TEST(Pathfinding, AStarHandlesNegativeGoalHeuristic) {
+    Graph g(3, true);
+    g.addEdge(0, 2, 10); g.addEdge(0, 1, 1); g.addEdge(1, 2, 1);
+    double cost = 0;
+    vector<int> path = aStar(g, 0, 2, [](int v) { return v == 2 ? -100.0 : 0.0; }, &cost);
+    EXPECT_EQ(cost, 2.0);
+    EXPECT_EQ(path, (vector<int>{0, 1, 2}));
 }
 
 TEST(Pathfinding, AStarOnGridWithManhattanHeuristic) {
