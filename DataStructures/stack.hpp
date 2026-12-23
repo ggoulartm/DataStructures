@@ -5,7 +5,7 @@ Data 25/07/2026
 Generic Types - Stack
 */
 #pragma once
-#include "common.hpp"
+#include "../common.hpp"
 #include "linkedlist.hpp"
 
 template<typename T>

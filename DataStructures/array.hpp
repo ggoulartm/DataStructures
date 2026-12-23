@@ -3,7 +3,7 @@
 // Date: 25/07/2026
 //  This file is part of the project "Learning Algorithms".
 #pragma once
-#include "common.hpp"
+#include "../common.hpp"
 template<typename T, int N>
 class Array {
 private:

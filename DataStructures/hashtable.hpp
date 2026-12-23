@@ -5,7 +5,7 @@ Data 26/07/2026
 Generic Types - HashTable
 */
 #pragma once
-#include "common.hpp"
+#include "../common.hpp"
 #include "linkedlist.hpp"
 #include <vector>
 #include <functional>
@@ -33,6 +33,17 @@ private:
             return 0;
         }
         return hashFunction(key) % table.size();
+    }
+
+    // Doubles the bucket count so chains stay short (keeps average operations O(1)).
+    void rehash() {
+        std::vector<LinkedList<Pair>> bigger(table.size() * 2);
+        for (auto& bucket : table) {
+            bucket.visit([&](const Pair& p) {
+                bigger[hashFunction(p.key) % bigger.size()].addFirst(p);
+            });
+        }
+        table.swap(bigger); // swapping vectors never copies the lists
     }
 
 public:
@@ -70,6 +81,8 @@ public:
             // Key does not exist, add new pair
             bucket.addFirst({key, value});
             currentSize++;
+            if (currentSize > static_cast<int>(table.size()) * 3 / 4)
+                rehash();
         }
     }
 

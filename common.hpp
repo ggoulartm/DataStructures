@@ -9,3 +9,4 @@
 #include "DataStructures/hashtable.hpp"
 #include "DataStructures/binarytree.hpp"
 #include "DataStructures/doublylinkedlist.hpp"
+#include "DataStructures/graph.hpp"
